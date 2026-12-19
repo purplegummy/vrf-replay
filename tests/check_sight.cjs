@@ -1,0 +1,10 @@
+const assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm");
+const model=vm.runInNewContext(fs.readFileSync("tools/sight.js","utf8")+";sightModel");
+const clear=model(Array(100).fill([0,100]),100),wall=model(Array(100).fill([0,49,51,100]),100);
+const p=[.4,.5,0],q=[.6,.5,180];
+assert(clear.within(p,q,[]));
+assert(!wall.within(p,q,[]));
+assert(!clear.within(p,[.3,.5],[]));
+assert(!clear.within(p,q,[{pos:[.5,.5]}]));
+assert(clear.within(p,q,[{pos:[.8,.5]}]));
+console.log("Five sight checks passed");

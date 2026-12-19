@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Haven · Round 01 — Roundview</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0c1015;color:#edf2f6;font:14px "Segoe UI",sans-serif;--lime:#c4f877;--atk:#ff947b;--def:#66dbe4;--edge:#29313b;--muted:#9baabc}
+button,select{color:inherit;background:transparent;font:inherit;border:0;cursor:pointer;border-radius:7px}button:hover,select:hover{background:#28323e}button:focus-visible{outline:2px solid var(--lime)}
+main{max-width:1520px;margin:auto;padding:0 3vw}header,.row,.controls,.event,.tabs,.squad,.tools{display:flex;align-items:center;gap:12px}header{height:68px;gap:18px}
+.brand{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:720;letter-spacing:-.7px}.brand svg{color:var(--lime)}
+small,.mono,time{font:11px Consolas,monospace;letter-spacing:.07em;color:var(--muted)}.right{margin-left:auto}header strong{border-left:1px solid var(--edge);padding-left:18px;font-weight:600}header strong span{color:var(--muted);font-weight:400}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) clamp(320px,29vw,405px);gap:16px;height:clamp(570px,calc(100dvh - 112px),1000px)}
+.panel{border:1px solid var(--edge);border-radius:14px;overflow:hidden;background:#141a21;display:flex;flex-direction:column;min-height:0}
+.tools{justify-content:center;height:54px;border-bottom:1px solid var(--edge);flex-shrink:0;gap:18px}.tools b{font-size:21px}.tools strong{font-size:13px}.def{color:var(--def)}.atk{color:var(--atk)}
+#clock{font:600 20px Consolas,monospace;background:#0b1015;padding:6px 14px;border-radius:7px;letter-spacing:.04em}
+.stage{flex:1;min-height:0;position:relative;background:radial-gradient(ellipse,#1b2834,#0f151c 80%)}
+canvas{display:block;width:100%;height:100%;position:absolute;inset:0}
+#phase,#focus{position:absolute;top:13px;left:14px;font:bold 11px Consolas,monospace;letter-spacing:.07em;padding:7px 10px;border-radius:5px;background:#10161de8;color:var(--lime);pointer-events:none}
+#focus{top:auto;bottom:10px;color:white;pointer-events:auto}#summary{position:absolute;inset:38% 0 auto;margin:auto;width:fit-content;text-align:center;background:#0d131bf2;border:1px solid var(--def);padding:16px 35px;border-radius:12px;font-size:24px;font-weight:bold}
+footer{padding:12px 20px 14px;border-top:1px solid var(--edge)}.seek{height:32px;position:relative;cursor:pointer;touch-action:none}.bar,#progress{position:absolute;top:14px;width:100%;height:4px;background:#38424e;border-radius:4px}#progress{background:var(--lime);width:0}#progress:after{content:"";position:absolute;right:-6px;top:-4px;background:var(--lime);width:12px;height:12px;border-radius:50%}
+.tick{position:absolute;transform:translateX(-50%);top:2px;width:6px;height:7px;background:#e6eef8;border-radius:1px}.tick.cast{width:3px;height:5px;top:23px;background:#97a5b7}.tick.spike{background:#ffd274;transform:rotate(45deg)}
+.controls{gap:5px;margin-top:5px}.controls button,.controls select{height:36px;min-width:36px;display:grid;place-items:center}.controls #play{background:var(--lime);color:#10191c;width:46px}.controls select{background:#202934;padding:0 8px;font-size:13px}.controls time{font-size:13px;margin-left:9px;letter-spacing:0}
+aside{display:grid;grid-template-rows:auto minmax(0,1fr);gap:14px;min-height:0}h2{font-size:15px;margin:0}#squads{padding:16px 18px;gap:12px}.squad{gap:6px;justify-content:space-between}.squad button{width:19%;padding:3px 0;position:relative;font-size:11px;color:#cbd5e0}.squad img{display:block;width:clamp(30px,4.5vh,48px);aspect-ratio:1;background:#293742;border:1px solid currentColor;border-radius:50%;margin:0 auto 4px}.squad button.dead{filter:grayscale(1);opacity:.42}.squad button.chosen{background:#354151}.squad button.dead:after{content:"×";position:absolute;top:2px;right:4px;background:#111922;border-radius:50%;font-size:15px;width:17px;color:white}
+.loghead{padding:17px 16px 12px}.tabs{gap:4px;padding:0 14px 11px;border-bottom:1px solid var(--edge)}.tabs button{font-size:12px;color:var(--muted);padding:6px 10px}.tabs button.active{background:#35414e;color:white}
+#events{overflow:auto;scrollbar-width:thin;scrollbar-color:#394553 transparent;flex:1}.event{padding:10px 14px;gap:9px;width:100%;text-align:left;border-radius:0;font-size:13px;border-bottom:1px solid #202833;min-height:44px}.event.current{background:#28352e;box-shadow:inset 3px 0 var(--lime)}.event time{letter-spacing:0;font-size:12px}.event img{width:24px;height:24px;background:#2c3541;border-radius:50%}.event b{font-weight:600}.event span:last-child{margin-left:auto}.castLabel{color:#c2ccda;font-size:12px}.spikeLabel{color:#ffd474}.hint{color:#98a8bb;font-size:12px;margin:10px 0 14px;line-height:1.55}.hint a{color:inherit}svg{display:block}
+@media(max-width:850px){main{padding:0 10px}.grid{height:auto;display:block}.panel.viewer{height:clamp(480px,calc(100dvh - 75px),96vw)}aside{margin-top:12px;grid-template-rows:auto 390px}.tools{gap:10px}.tools strong{font-size:11px}header{height:56px;gap:10px}header small{display:none}footer{padding:6px 10px}.controls{gap:1px}.controls time{font-size:11px;margin:0}.controls select{padding:0 2px}#phase{top:5px;left:5px}.brand{font-size:16px}header strong{padding-left:10px}}
+.controls time{white-space:nowrap}
+@media(max-width:410px){.controls button,.controls #play{min-width:28px;width:30px}.controls select{font-size:11px}.controls time{margin-left:3px;font-size:10px}.tools{gap:7px}#clock{padding:6px;font-size:17px}.squad button{font-size:10px}#squads{padding:12px}.tabs button{padding:6px 7px}.event{gap:6px;padding:9px;font-size:12px}}
+
+.squad button{font-size:12px;min-width:0}.squad button.dead{opacity:.58}
+.squad em,.squad i{display:block;font:11px "Segoe UI",sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#a9bacb}
+.squad i{font:10px Consolas,monospace;color:#c4f877;margin-top:4px}
+.squad .carrier:before{content:'◆';position:absolute;top:1px;left:0;color:#ffd476;font-size:15px;text-shadow:0 1px 3px black}
+.event .weapon{color:#b1becc;font:11px "Segoe UI";margin:auto;text-align:center}
+@media(max-height:750px){#squads{gap:5px;padding:10px 14px}}
+.squad em{height:26px;line-height:13px;white-space:normal;overflow-wrap:anywhere;font-size:10px}
+.squad i{font-size:10px;letter-spacing:-.35px;margin-top:1px}
+@media(min-width:851px){#squads{padding:12px;gap:8px}.squad{gap:2px}}
+header select,header a{background:#202934;color:#edf2f6;padding:8px;border-radius:6px;font-size:13px;text-decoration:none}
+header a:hover{color:var(--lime)}.score{font:12px Consolas,monospace;color:#a8b8c9}
+@media(max-width:680px){header{gap:5px}header strong,.score{display:none}header select,header a{font-size:11px;padding:5px}.brand{font-size:14px;gap:4px}}
+#reviewLink{color:var(--lime);border:1px solid #475f38;font-weight:600}
+#review{padding:16px 18px;overflow:auto;gap:11px;line-height:1.4}
+#review p{margin:0;font-size:13px;color:#c6d2df}
+#review button,#review a{padding:7px 10px;font-size:12px;background:#28323e;text-decoration:none;color:white;border-radius:6px}
+#review #reveal{color:#101820;background:var(--lime);font-weight:bold}
+#review .row{gap:7px;flex-wrap:wrap}
+#review .metric{font:600 20px Consolas,monospace;color:var(--lime)}
+#review h2{font-size:17px}
+#review small{line-height:1.5;letter-spacing:.01em}
+#review details{font-size:12px;color:var(--muted)}summary{cursor:pointer}
+[hidden]{display:none!important}
+body.coach #log{display:none}
+body.coach #review{grid-row:1}
+body.coach aside{grid-template-rows:minmax(0,1fr) auto}
+body.coach #squads{grid-row:2}
+@media(max-width:850px){body.coach aside{grid-template-rows:auto auto}}
+@media(max-width:600px){header{flex-wrap:wrap;height:auto;padding:8px 0}header a{padding:4px 6px}.brand{margin-right:auto}header #reviewLink{order:0}}
+#visionNow{position:absolute;right:10px;bottom:9px;max-width:62%;padding:6px 10px;background:#10161def;border-radius:6px;pointer-events:none;font-size:12px;color:#b2e9ff}
+.tabs{gap:1px}.tabs button{padding:6px 7px}.tabs [data-kind=vision]{color:#9deaf8}
+#events .intel{padding:9px 13px;font-size:12px;color:#afc2d4;line-height:1.45}
+.event.vision{display:block;text-align:left;line-height:1.45}
+.event.vision time{color:var(--lime);margin-right:9px}
+@media(max-width:500px){#visionNow{font-size:10px;max-width:92%;bottom:42px}.tabs button{padding:5px}}
+#coachBar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:12px;color:#adc2d5;font-size:13px}
+#coachBar select{background:#202c38;color:#fff;padding:8px}
+#coachBar #moments{max-width:100%}
+.grid{height:clamp(570px,calc(100dvh - 155px),1000px)}
+@media(max-width:850px){.grid{height:auto}}
+</style>
+<main>
+<header><div class="brand"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10 3H3v7M18 3h7v7M3 18v7h7m8 0h7v-7"/><path d="M11 9v10l8-5Z" fill="currentColor"/></svg>Roundview</div><strong>Haven</strong><select id="round" aria-label="Choose round"></select><span id="score" class="score"></span><a id="reviewLink" hidden></a>__OTHER_MATCH__<small class="right">TACTICAL REPLAY &nbsp; · &nbsp; PATCH 13.11</small></header>
+<div id="coachBar"><label for="player">Who are you playing?</label><select id="player"><option value="">Choose your agent</option></select><select id="moments" aria-label="Your trade reviews" hidden></select><span id="countReviews"></span></div>
+<div class="grid">
+<section class="viewer panel">
+<div class="tools"><strong class="atk">Attackers</strong><b id="atk" class="atk">5</b><div id="clock"></div><b class="def" id="def">5</b><strong class="def">Defenders</strong></div>
+<div class="stage"><canvas id="map" aria-label="Haven replay with agent positions and horizontal aim"></canvas><div id="visionNow" hidden></div><div id="phase"></div><button id="focus" hidden></button><div hidden id="summary"></div></div>
+<footer><div class="seek" id="seek" role="slider" aria-label="Round time" tabindex="0" aria-valuemin="0"><div class="bar"></div><div id="markers"></div><div id="progress"></div></div>
+<div class="controls"><button id="play" title="Play or pause (Space)"></button><button id="prev" title="Previous event"></button><button id="next" title="Next event"></button><time id="time"></time><select class="right" id="speed" aria-label="Playback speed"><option>0.25×</option><option>0.5×</option><option selected>1×</option><option>1.5×</option><option>2×</option><option>4×</option></select><button id="full" title="Fullscreen"></button></div></footer>
+</section>
+<aside>
+<div id="squads" class="panel"><div class="row"><h2>Players</h2><small class="right">SELECT TO FOLLOW</small></div><div id="attack" class="squad"></div><div id="defense" class="squad"></div></div>
+<section class="panel" id="review" hidden>
+<div class="row"><small id="step"></small><a class="right" id="exitReview">All events</a></div>
+<h2 id="question"></h2>
+<div class="row"><span class="metric" id="distance"></span><small>estimated time to support</small></div>
+<p id="observation"></p>
+<p id="intelNote" hidden style="color:#ffe484"></p><p id="prompt"></p>
+<div class="row"><button id="rewind">↶ Lead-in</button><button id="reveal">Play outcome</button><a id="compare">Next →</a></div>
+<p id="result"></p>
+<details><summary>Why this moment?</summary>First recorded weapon damage per opponent in a 3 s window, including wins. We search up to 2.5 s for an open angle using the 2D map and smoke estimates at contact. Walking at 5 m/s and turning at 360°/s can overlap. Assumes a stationary opponent. Reaction, equipment, elevation and other threats are omitted.</details>
+<small>Full replay view · Enemy positions may have been unknown to the player.</small>
+</section>
+<div id="log" class="panel"><div class="row loghead"><h2>Round events</h2><small id="count" class="right"></small></div><div class="tabs"><button data-kind="all" class="active">All</button><button data-kind="kill">Kills</button><button data-kind="cast">Abilities</button><button data-kind="spike">Spike</button><button data-kind="vision">Vision</button></div><div id="events"></div></div>
+</aside>
+</div>
+<div class="hint">◆ Spike · S Smoke actor, approximate lifetime · 2D cones · approximate walls and smoke · no height or flash correction · HP · ammo show last readings · Ability names inferred from slots. &nbsp; Space to pause · ← → 5s &nbsp; · &nbsp; Assets via <a href="https://valorant-api.com/" target="_blank" rel="noreferrer">Valorant-API</a></div>
+</main>
+<script>
+__SIGHT_MODEL__
+const D=__ROUND_DATA__, $=id=>document.getElementById(id), P=D.players, E=D.events, canvas=$('map'),ctx=canvas.getContext('2d');
+const urlFor=i=>i===1?'index.html':'round'+i+'.html';
+for(let i=1;i<=D.total;i++)$('round').add(new Option('Round '+String(i).padStart(2,'0'),urlFor(i),false,i===D.number));
+$('round').onchange=()=>location.href=$('round').value;
+document.title='Haven · Round '+D.number+' — Roundview';
+$('score').textContent='ATK '+D.score[0]+' – '+D.score[1]+' DEF';
+const allReviews=__TRADE_INDEX__,query=new URLSearchParams(location.search);
+const requested=allReviews.find(x=>x.round===D.number&&String(x.slot)===query.get('trade'));
+const player=query.get('player')??String(requested?.lead??'');
+const reviews=allReviews.filter(x=>String(x.lead)===player);
+const currentIndex=reviews.indexOf(requested);
+const review=currentIndex<0?null:D.reviews[requested.slot];
+const opponent=review?.enemy;
+const linkRound=(i,id)=>urlFor(i)+(id?'?player='+id:'');
+const reviewURL=x=>linkRound(x.round,x.lead)+'&trade='+x.slot;
+$('round').onchange=()=>location.href=linkRound($('round').selectedIndex+1,player);
+for(const [id,p] of Object.entries(P)){
+ const label=p.name+' · '+(p.side==='atk'?'Attack':'Defense')+' R'+D.number;
+ $('player').add(new Option(label,id,false,id===player))
+}
+$('player').onchange=()=>{
+ const id=$('player').value,own=allReviews.filter(x=>String(x.lead)===id);
+ location.href=own.length?reviewURL(own.find(x=>x.round===D.number)||own[0]):linkRound(D.number,id)
+};
+$('countReviews').textContent=player?reviews.length+' personal reviews':'';
+$('moments').hidden=!reviews.length;
+$('moments').add(new Option('Choose a fight',''));
+reviews.forEach((x,i)=>$('moments').add(new Option('R'+x.round+' · '+(x.time/1000).toFixed(1)+'s · '+(x.delay==null?'Unresolved':x.delay<.05?'In position':x.delay.toFixed(2)+' s support'),reviewURL(x),false,i===currentIndex)));
+$('moments').onchange=()=>{if($('moments').value)location.href=$('moments').value};
+const participants=review&&new Set([review.lead,review.buddy,opponent].map(String));
+const muted=id=>participants&&!participants.has(id);
+let stopAt=null;
+if(reviews.length&&!review){
+ const link=$('reviewLink');link.href=reviewURL(reviews.find(x=>x.round===D.number)||reviews[0]);link.textContent='Trade review · '+reviews.length;link.hidden=false
+}
+if(review){
+ document.body.classList.add('coach');$('review').hidden=false;
+ $('step').textContent='TRADE REVIEW   '+(currentIndex+1)+' / '+reviews.length;
+ $('exitReview').href=linkRound(D.number,player);
+ $('compare').hidden=reviews.length<2;
+ $('compare').href=reviewURL(reviews[(currentIndex+1)%reviews.length]);
+ const lead=P[review.lead],buddy=P[review.buddy],plan=review.plan;
+ $('question').textContent=lead.name+' (you) vs '+P[opponent].name;
+ $('distance').textContent=plan?(plan.seconds<.05?'In position':'≈ '+plan.seconds.toFixed(2)+' s'):'Unresolved';
+ $('observation').textContent=plan?buddy.name+' had the fastest estimated angle at contact. '+(plan.walk?plan.walk+' m of movement':'Open sightline')+' and a '+plan.turn+'° turn.':'No clear angle found for your '+review.allies+' living teammate(s) within 2.5 s. Map and smoke uncertainty can cause this.';
+ $('prompt').textContent=!plan||plan.seconds>1?'Did you have a timing worth taking alone, or could you hold cover and call for a swing?':'Could you and '+buddy.name+' swing together? Check weapon readiness and other threats.';
+ $('rewind').onclick=()=>{seek(review.contact-4000);stopAt=review.contact-1;run(true)};
+ $('reveal').onclick=()=>{seek(review.contact-250);stopAt=Math.min(D.duration,review.end+500);run(true)};
+}
+const radar=sightModel(D.mask,D.metres[0]);
+const colors={atk:'#ff947b',def:'#66dbe4'}, icons={}, board=new Image();
+board.src=D.map;
+for(const [name,src] of Object.entries(D.images)){icons[name]=new Image();icons[name].src=src}
+const svg=d=>'<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="'+d+'"/></svg>';
+$('prev').innerHTML=svg('M5 5h2v14H5z M19 5L8 12l11 7Z');$('next').innerHTML=svg('M17 5h2v14h-2z M5 5l11 7-11 7Z');
+$('full').innerHTML=svg('M3 3h7v2H5v5H3zm11 0h7v7h-2V5h-5zM3 14h2v5h5v2H3zm16 0h2v7h-7v-2h5z');
+let t=0,playing=false,filter='all',focus=null,lastEvent=null,drag=false,stamp=0;
+const fmt=ms=>Math.floor(ms/60000)+':'+String(Math.floor(ms/1000)%60).padStart(2,'0');
+const downtime=(p,ms=t)=>p.dead.find(([death,revive])=>ms>=death&&ms<revive);const alive=p=>!downtime(p);
+const rows=new Map(),roster={};
+function choose(id){
+ focus=focus===id?null:id;
+ if(filter==='vision')showEvents();else draw()
+}
+for(const [id,p] of Object.entries(P)){
+ const b=document.createElement('button');b.innerHTML='<img class="'+p.side+'" src="'+D.images[p.name]+'">'+p.name+'<em></em><i></i>';b.onclick=()=>choose(id);
+ $(p.side==='atk'?'attack':'defense').append(b);roster[id]=b;
+}
+$('focus').onclick=()=>choose(null);
+function tag(id){return '<b class="'+P[id].side+'">'+P[id].name+'</b>'}
+for(const e of E){
+ const b=document.createElement('button'),p=P[e.who];
+ b.className='event';b.innerHTML='<time>'+fmt(e.t)+'</time>'+(p?'<img alt="" src="'+D.images[p.name]+'">'+tag(e.who):'◆')+(e.kind==='kill'?'<span class="weapon">'+(e.weapon||'')+' →</span><span>'+tag(e.victim)+'</span>':'<span class="'+e.kind+'Label">'+e.label+'</span>');
+ b.title=(e.t/1000).toFixed(3)+' s'+(e.slot?' · inferred from slot '+e.slot:'');b.onclick=()=>seek(e.t);rows.set(e,b);
+ const marker=document.createElement('i');marker.className='tick '+e.kind;marker.style.left=100*e.t/D.duration+'%';$('markers').append(marker);
+}
+let intel=[];
+function visionEvents(){
+ const items=[],id=focus;
+ const add=(t,label)=>items.push({t,label,kind:'vision'});
+ const describe=g=>P[g].name+' ('+P[g].side.toUpperCase()+')';
+ for(const x of D.vision.effects){
+   if(id&&x.who!=id&&x.target!=id)continue;
+   add(x.t,describe(x.who)+' · '+x.label+' → '+describe(x.target));
+ }
+ const unique=new Set();
+ for(const x of D.vision.overrides){
+   if(id&&x.observer!=id)continue;
+   const key=[x.start,x.end,x.target].join('/');
+   if(unique.has(key))continue;unique.add(key);
+   add(x.start,(x.caster?P[x.caster].name+' reveal link':'Override')+' → '+describe(x.target)+' · '+((x.end-x.start)/1000).toFixed(2)+' s');
+ }
+ if(id){
+  for(const [enemy,q] of Object.entries(P)){
+   if(q.side===P[id].side)continue;
+   let start=null;
+   for(let ms=0;ms<=D.duration+100;ms+=100){
+    const ok=ms<D.duration&&!downtime(P[id],ms)&&!downtime(q,ms)&&radar.within(sample(P[id],ms),sample(q,ms),D.smokes.filter(x=>x.start<=ms&&ms<x.end));
+    if(ok&&start===null)start=ms;
+    if(!ok&&start!==null){
+     add(start,'Estimated sight → '+q.name+' · '+((Math.min(D.duration,ms)-start)/1000).toFixed(1)+' s');start=null
+    }
+   }
+  }
+ }
+ return items.sort((a,b)=>a.t-b.t)
+}
+function filtered(){if(filter==='vision')return intel;return E.filter(e=>filter==='all'||filter===e.kind)}
+function showEvents(){
+ for(const e of intel)rows.delete(e);intel=[];
+ if(filter==='vision'){
+   intel=visionEvents();
+   for(const e of intel){
+    const b=document.createElement('button');b.className='event vision';
+    const time=document.createElement('time');time.textContent=(e.t/1000).toFixed(2)+'s';
+    b.append(time,e.label);b.onclick=()=>{run(false);seek(e.t)};rows.set(e,b);
+   }
+ }
+ const list=filtered();$('events').replaceChildren(...list.map(e=>rows.get(e)));if(filter==='vision'){
+ const note=document.createElement('div');note.className='intel';
+ note.textContent=(focus?P[focus].name+' · 2D sight sampled at 10 Hz. ':'Select a player above for estimated sightlines. ')+'Effects are reported targets. Overrides are replay flags, not proof of awareness.';
+ $('events').prepend(note);
+ }
+ $('count').textContent=list.length+' EVENTS';lastEvent=-1;draw()}
+for(const b of document.querySelectorAll('.tabs button'))b.onclick=()=>{document.querySelector('.tabs .active').classList.remove('active');b.classList.add('active');filter=b.dataset.kind;showEvents()};
+function sample(p,ms=t){
+ const a=p.points,at=downtime(p,ms)?.[0]??ms;let l=0,h=a.length-1;
+ while(l+1<h){let m=(l+h)>>1;if(a[m][0]<=at)l=m;else h=m}
+ const x=a[l],y=a[h],f=Math.max(0,Math.min(1,(at-x[0])/(y[0]-x[0]||1)));
+ return [x[1]+(y[1]-x[1])*f,x[2]+(y[2]-x[2])*f,x[3]+((y[3]-x[3]+540)%360-180)*f,x[4]+(y[4]-x[4])*f];
+}
+
+function draw(){
+ const w=canvas.clientWidth,h=canvas.clientHeight,s=Math.min(w*1.12,h*1.02),r=Math.max(9,Math.min(17,s*.025)),scale=devicePixelRatio;
+ if(canvas.width!==Math.round(w*scale)||canvas.height!==Math.round(h*scale)){canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale)}
+ ctx.setTransform(scale,0,0,scale,0,0);ctx.clearRect(0,0,w,h);
+ const xy=([x,y])=>[w/2+(x-.5)*s,h/2+(y-.5)*s];
+ const circle=(x,y,a)=>{ctx.beginPath();ctx.arc(x,y,a,0,Math.PI*2)};
+ ctx.fillStyle='#ffffff11';for(let i=w/2%22;i<w;i+=22)for(let j=h/2%22;j<h;j+=22)ctx.fillRect(i,j,1.3,1.3);
+ ctx.save();ctx.translate(w/2,h/2);ctx.rotate(Math.PI/2);ctx.globalAlpha=.73;if(board.naturalWidth)ctx.drawImage(board,-s/2,-s/2,s,s);ctx.restore();
+ ctx.textAlign='center';ctx.textBaseline='middle';
+ for(const [site,pos] of Object.entries(D.sites)){const [x,y]=xy(pos);ctx.fillStyle='#ffffffa0';ctx.font='bold '+r*1.5+'px Segoe UI';ctx.fillText(site,x,y)}
+ const list=filtered(),current=list.findLast(e=>e.t<=t);
+ if(current!==lastEvent){for(const [e,b] of rows)b.classList.toggle('current',e===current);
+ const box=$('events'),b=rows.get(current);box.scrollTop=b?box.scrollTop+b.getBoundingClientRect().top-box.getBoundingClientRect().top-box.clientHeight*.38:0;lastEvent=current}
+ const plant=E.find(e=>e.label==='Spike planted'),planted=plant&&t>=plant.t&&(D.exploded===null||t<D.exploded)&&!E.some(e=>e.label==='Spike defused'&&t>=e.t);
+ if(planted){let [x,y]=xy(D.spike);ctx.strokeStyle='#ffd66e';ctx.lineWidth=2;circle(x,y,r*(1.3+(t%1000)/1500));ctx.stroke();ctx.fillStyle='#ffd66e';ctx.fillRect(x-4,y-4,8,8)}
+ for(const smoke of D.smokes){
+ if(t<smoke.start||t>=smoke.end)continue;
+ const [u,v]=xy(smoke.pos);ctx.save();ctx.strokeStyle='#dcb6ff';ctx.lineWidth=2;ctx.fillStyle='#9766cb92';
+ circle(u,v,r*.86);ctx.fill();ctx.setLineDash([3,2]);ctx.stroke();ctx.fillStyle='#fff';ctx.font='bold 11px Segoe UI';ctx.fillText('S',u,v);ctx.restore()
+ }
+ const carrier=D.carriers.find(([start,end])=>start<=t&&t<end)?.[2];
+ const fog=D.smokes.filter(x=>x.start<=t&&t<x.end);
+ const positions={};let counts={atk:0,def:0};
+ for(const [id,p] of Object.entries(P)){
+ const a=sample(p),[x,y]=xy(a);positions[id]=[x,y,a[2],a[3]];
+ const equip=p.equipment.findLast(x=>x[0]<=t), mag=equip&&p.ammo.findLast(x=>x[0]<=t&&x[1]===equip[2]);
+ const hp=p.hp.findLast(x=>x[0]<=t);
+ const item=alive(p)?(equip?.[1]||'—'):'Out';
+ const health=alive(p)?(hp?Math.ceil(hp[1]):'—')+' HP'+(mag?' · '+mag[2]:''):'';
+ const text=roster[id].querySelector('em'),life=roster[id].querySelector('i');
+ if(text.textContent!==item){text.textContent=item;text.title=item}
+ if(life.textContent!==health)life.textContent=health;
+ roster[id].classList.toggle('carrier',carrier===Number(id));
+ roster[id].classList.toggle('dead',!alive(p));roster[id].classList.toggle('chosen',focus===id);
+ const tint=muted(id)?'#959da5':colors[p.side];
+ if(!alive(p)){ctx.strokeStyle=tint;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x-4,y-4);ctx.lineTo(x+4,y+4);ctx.moveTo(x-4,y+4);ctx.lineTo(x+4,y-4);ctx.stroke();continue}
+ counts[p.side]++;
+ if(focus?focus===id:!muted(id)){
+ const length=focus?1.45:18/D.metres[0],steps=focus?160:56;
+ ctx.save();ctx.beginPath();ctx.moveTo(x,y);
+ for(let j=0;j<=steps;j++){
+  const angle=a[2]*Math.PI/180+radar.half*(2*j/steps-1),reach=radar.ray(a,angle,length,fog);
+  ctx.lineTo(x+Math.cos(angle)*reach*s,y+Math.sin(angle)*reach*s)
+ }
+ ctx.closePath();const grad=ctx.createRadialGradient(x,y,0,x,y,s*(focus?.52:length));
+ grad.addColorStop(0,tint+'91');grad.addColorStop(1,tint+(focus?'36':'0d'));
+ ctx.fillStyle=grad;ctx.fill();ctx.restore();
+ }
+ ctx.save();ctx.translate(x,y);ctx.rotate(a[2]*Math.PI/180);
+ ctx.fillStyle=tint;ctx.globalAlpha=muted(id)?.55:.97;
+ ctx.beginPath();ctx.moveTo(r,-r*.35);ctx.lineTo(r*1.65,0);ctx.lineTo(r,r*.35);ctx.fill();ctx.restore();
+ }
+ if(review){
+ if(review.plan&&Math.abs(t-review.contact)<350){
+ const [x,y]=xy(review.plan.angle),[u,v]=positions[opponent];
+ ctx.save();ctx.strokeStyle='#ceff89';ctx.lineWidth=2;ctx.setLineDash([4,3]);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u,v);ctx.stroke();ctx.setLineDash([]);circle(x,y,5);ctx.stroke();ctx.restore()
+ }
+ const report=D.vision.effects.findLast(e=>['Reveal','Spot','Mark'].includes(e.label)&&e.target===review.lead&&e.t<=Math.min(t,review.contact)&&e.t>=review.contact-5000);
+ $('intelNote').hidden=!report;
+ if(report){
+ const flag=D.vision.overrides.find(e=>e.target===review.lead&&e.caster===report.who&&e.start<=t&&e.end>t);
+ $('intelNote').textContent=P[report.who].name+' · '+report.label+' on '+P[review.lead].name+' at '+(report.t/1000).toFixed(2)+'s.'+(flag?' A matching enemy vision override is active.':' Effect report only. Duration unknown.')
+ }
+ $('result').textContent=t>=review.end?review.outcome:'';
+ }
+ const popups=[];
+ for(const e of E){
+ const age=t-e.t;if(age<0||age>1150)continue;
+ const [x,y]=e.who===null?xy(D.spike):positions[e.who];
+ if(e.kind==='kill'){const [u,v]=positions[e.victim];ctx.save();ctx.globalAlpha=1-age/1150;ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.setLineDash([5,3]);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u,v);ctx.stroke();circle(u,v,r*(1+age/1100));ctx.stroke();ctx.restore()}
+ else popups.push([x,y,e.label,e.who]);
+ }
+ const layer=id=>id===focus?2:muted(id)?0:1;
+ for(const id of Object.keys(P).sort((a,b)=>layer(a)-layer(b))){
+ const p=P[id];if(!alive(p))continue;const [x,y]=positions[id];
+ ctx.save();
+ if(muted(id)){ctx.filter='grayscale(100%)';ctx.globalAlpha=.56}
+ else if(!review&&focus&&focus!==id)ctx.globalAlpha=.52;
+ circle(x,y,r);ctx.fillStyle='#10171f';ctx.fill();ctx.strokeStyle=muted(id)?'#959da5':colors[p.side];ctx.lineWidth=3;ctx.stroke();if(focus===id){circle(x,y,r+4);ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.stroke()}
+ circle(x,y,r-1);ctx.clip();const icon=icons[p.name];if(icon.naturalWidth)ctx.drawImage(icon,x-r,y-r,2*r,2*r);ctx.restore();
+ }
+ if(carrier&&positions[carrier]){
+ const [x,y]=positions[carrier];ctx.fillStyle='#ffda76';ctx.font='bold 16px Segoe UI';ctx.fillText('◆',x+r,y-r)
+ }
+ if(review&&t>=review.contact-4000&&t<=review.end+500){
+ for(const id of [review.lead,review.buddy]){
+ if(!P[id]||!alive(P[id]))continue;
+ const [x,y]=positions[id];ctx.save();ctx.strokeStyle='#cdff85';ctx.lineWidth=2;circle(x,y,r+4);ctx.stroke();ctx.restore()
+ }}
+ const flags=D.vision.overrides.filter(x=>x.start<=t&&t<x.end&&alive(P[x.target])&&(!focus||x.observer==focus));
+ const targets=new Set(flags.map(x=>String(x.target)));
+ const direct=focus&&alive(P[focus])?Object.keys(P).filter(g=>P[g].side!==P[focus].side&&alive(P[g])&&radar.within(sample(P[focus]),sample(P[g]),fog)):[];
+ for(const g of new Set([...targets,...direct])){
+  const [u,v]=positions[g];ctx.save();circle(u,v,r+5);ctx.strokeStyle=targets.has(g)?'#ffe484':'#c0f5ff';ctx.lineWidth=2.5;ctx.stroke();ctx.restore()
+ }
+ $('visionNow').hidden=!focus&&!targets.size;
+ const names=gs=>gs.map(g=>P[g].name).join(', ')||'—';
+ $('visionNow').textContent=[focus?'2D sight estimate · '+names(direct):'',targets.size?'Override · '+names([...targets]):''].filter(Boolean).join('   /   ');
+ const placed=[];
+ for(let [x,y,label,who] of popups){
+ if(w<500){if(P[who])label=P[who].name+' · '+label;x=w-2;y=h-15-placed.length*24+r+17}
+ ctx.font='600 12px Segoe UI';let len=ctx.measureText(label).width+16;x=Math.max(len/2,Math.min(w-len/2,x));y-=r+17;
+ while(placed.some(([a,b])=>Math.abs(a-x)<105&&Math.abs(b-y)<23))y-=24;
+ y=Math.max(14,y);placed.push([x,y]);ctx.fillStyle='#0c1119f5';ctx.beginPath();ctx.roundRect(x-len/2,y-11,len,22,6);ctx.fill();ctx.fillStyle='#f3f8ff';ctx.fillText(label,x,y)}
+ $('focus').hidden=!focus;if(focus)$('focus').textContent=P[focus].name+' · '+(alive(P[focus])?'Pitch '+positions[focus][3].toFixed(0)+'°':'Eliminated')+'   ×';
+ $('atk').textContent=counts.atk;$('def').textContent=counts.def;
+ $('clock').textContent=fmt(t);$('phase').textContent=t>=D.duration?'ROUND OVER':planted?'◆ SPIKE PLANTED':'ROUND IN PLAY';
+ $('phase').style.color=planted?'#ffd574':'';$('summary').hidden=t<D.duration;$('summary').textContent=D.outcome+' · '+D.result;
+ $('time').textContent=fmt(t)+' / '+fmt(D.duration);$('progress').style.width=t/D.duration*100+'%';$('seek').setAttribute('aria-valuenow',Math.round(t));$('seek').setAttribute('aria-valuemax',D.duration);
+}
+function seek(ms){stopAt=null;t=Math.min(D.duration,Math.max(0,ms));if(t===D.duration)run(false);draw()}
+function run(value){playing=value;stamp=performance.now();$('play').innerHTML=svg(playing?'M5 4h5v16H5zM14 4h5v16h-5z':'M6 3v18l15-9Z');$('play').setAttribute('aria-label',playing?'Pause':'Play')}
+function frame(now){if(playing&&!drag){
+ const next=t+Math.max(0,now-stamp)*parseFloat($('speed').value);
+ if(stopAt!==null&&next>=stopAt){seek(stopAt);run(false)}
+ else{t=Math.min(next,D.duration);if(t===D.duration)run(false);draw()}
+ }stamp=now;requestAnimationFrame(frame)}
+$('play').onclick=()=>{if(t===D.duration)seek(0);run(!playing)};
+$('next').onclick=()=>seek(filtered().find(e=>e.t>t+1)?.t??D.duration);
+$('prev').onclick=()=>seek(filtered().findLast(e=>e.t<t-300)?.t??0);
+$('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.querySelector('.viewer').requestFullscreen();
+function scrub(e){let box=$('seek').getBoundingClientRect();seek((e.clientX-box.left)/box.width*D.duration)}
+$('seek').onpointerdown=e=>{drag=true;$('seek').setPointerCapture(e.pointerId);scrub(e)};
+$('seek').onpointermove=e=>{if(drag)scrub(e)};$('seek').onlostpointercapture=()=>drag=false;
+document.addEventListener('keydown',e=>{if(e.target.tagName==='SELECT')return;if(e.code==='Space'){e.preventDefault();$('play').click()}if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();seek(t+(e.key==='ArrowRight'?5000:-5000))}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)run(false)});
+new ResizeObserver(draw).observe(canvas);
+Promise.all([board,...Object.values(icons)].map(i=>i.decode())).then(()=>{showEvents();if(review){seek(review.contact-1);run(false)}else if(query.has('vision')){
+ const flag=D.vision.overrides.find(x=>x.caster&&P[x.caster].name===query.get('vision')&&x.caster===x.observer);
+ if(flag){focus=String(flag.observer);seek(flag.start+Math.min(50,flag.end-flag.start-1))}
+ document.querySelector('[data-kind=vision]').click();run(false)
+ }else run(true);requestAnimationFrame(frame)});
+</script></html>
